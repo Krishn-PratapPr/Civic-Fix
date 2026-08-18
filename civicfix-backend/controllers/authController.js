@@ -2,7 +2,7 @@
  * Authentication Controller (controllers/authController.js)
  * 
  * Handles user registration, user login, credential verification,
- * password hashing with bcryptjs, and JWT generation.
+ * password hashing with bcryptjs, JWT generation, and staff user listing.
  */
 
 const bcrypt = require('bcryptjs');
@@ -21,7 +21,6 @@ const register = async (req, res) => {
   try {
     const { name, email, password, role = 'citizen' } = req.body;
 
-    // 1. Basic Input Validation
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -29,7 +28,6 @@ const register = async (req, res) => {
       });
     }
 
-    // 2. Validate Role
     const normalizedRole = role.toLowerCase();
     if (!VALID_ROLES.includes(normalizedRole)) {
       return res.status(400).json({
@@ -38,7 +36,6 @@ const register = async (req, res) => {
       });
     }
 
-    // 3. Email Format Validation (Regex)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({
@@ -47,7 +44,6 @@ const register = async (req, res) => {
       });
     }
 
-    // 4. Check if Email Already Exists in Database
     const [existingUsers] = await pool.execute(
       'SELECT id FROM users WHERE email = ?',
       [email.toLowerCase().trim()]
@@ -60,17 +56,14 @@ const register = async (req, res) => {
       });
     }
 
-    // 5. Hash Password using bcrypt (Salt factor = 10)
     const saltRounds = 10;
     const passwordHash = await bcrypt.hash(password, saltRounds);
 
-    // 6. Insert New User into Database
     const [result] = await pool.execute(
       'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
       [name.trim(), email.toLowerCase().trim(), passwordHash, normalizedRole]
     );
 
-    // 7. Return Success Response with Created User Data (Excluding Password Hash)
     return res.status(201).json({
       success: true,
       message: 'User registered successfully.',
@@ -100,7 +93,6 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // 1. Basic Input Validation
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -108,7 +100,6 @@ const login = async (req, res) => {
       });
     }
 
-    // 2. Fetch User by Email
     const [users] = await pool.execute(
       'SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ?',
       [email.toLowerCase().trim()]
@@ -123,7 +114,6 @@ const login = async (req, res) => {
 
     const user = users[0];
 
-    // 3. Compare Provided Password with Hashed Password in DB
     const isPasswordMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!isPasswordMatch) {
@@ -133,7 +123,6 @@ const login = async (req, res) => {
       });
     }
 
-    // 4. Generate JWT Token containing user payload (id, role, email, name)
     const payload = {
       id: user.id,
       name: user.name,
@@ -146,7 +135,6 @@ const login = async (req, res) => {
 
     const token = jwt.sign(payload, secretKey, { expiresIn });
 
-    // 5. Respond with JWT Token and User Information
     return res.status(200).json({
       success: true,
       message: 'Login successful.',
@@ -176,7 +164,6 @@ const login = async (req, res) => {
  */
 const getMe = async (req, res) => {
   try {
-    // req.user is set by verifyToken middleware
     const [users] = await pool.execute(
       'SELECT id, name, email, role, created_at FROM users WHERE id = ?',
       [req.user.id]
@@ -202,8 +189,34 @@ const getMe = async (req, res) => {
   }
 };
 
+/**
+ * @route   GET /api/auth/staff
+ * @desc    Fetch list of staff and admin users for assignment dropdowns
+ * @access  Private (Admin only)
+ */
+const getStaffUsers = async (req, res) => {
+  try {
+    const [staffList] = await pool.execute(
+      'SELECT id, name, email, role, created_at FROM users WHERE role IN ("staff", "admin") ORDER BY name ASC'
+    );
+
+    return res.status(200).json({
+      success: true,
+      count: staffList.length,
+      staff: staffList
+    });
+  } catch (error) {
+    console.error('Error in getStaffUsers controller:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch staff members.'
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
-  getMe
+  getMe,
+  getStaffUsers
 };

@@ -1,13 +1,14 @@
 /**
  * Authentication Routes (routes/authRoutes.js)
  * 
- * Defines HTTP endpoints for registration, authentication, and profile verification.
+ * Defines HTTP endpoints for registration, authentication, profile verification,
+ * and staff user listing.
  */
 
 const express = require('express');
 const router = express.Router();
-const { register, login, getMe } = require('../controllers/authController');
-const { verifyToken } = require('../middlewares/authMiddleware');
+const { register, login, getMe, getStaffUsers } = require('../controllers/authController');
+const { verifyToken, checkRole } = require('../middlewares/authMiddleware');
 
 /**
  * @route   POST /api/auth/register
@@ -29,5 +30,12 @@ router.post('/login', login);
  * @access  Private
  */
 router.get('/me', verifyToken, getMe);
+
+/**
+ * @route   GET /api/auth/staff
+ * @desc    Fetch staff members list for Admin assignment dropdowns
+ * @access  Private (Admin only)
+ */
+router.get('/staff', verifyToken, checkRole('admin'), getStaffUsers);
 
 module.exports = router;
