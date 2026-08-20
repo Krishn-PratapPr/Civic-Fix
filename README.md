@@ -149,7 +149,7 @@ cp .env.example .env
 ```env
 PORT=5000
 DB_HOST=localhost
-DB_USER=root
+DB_USER=your_mysql_user
 DB_PASSWORD=your_mysql_password
 DB_NAME=civicfix_db
 DB_PORT=3306

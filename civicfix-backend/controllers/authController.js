@@ -197,7 +197,7 @@ const getMe = async (req, res) => {
 const getStaffUsers = async (req, res) => {
   try {
     const [staffList] = await pool.execute(
-      'SELECT id, name, email, role, created_at FROM users WHERE role IN ("staff", "admin") ORDER BY name ASC'
+      "SELECT id, name, email, role, created_at FROM users WHERE role IN ('staff', 'admin') ORDER BY name ASC"
     );
 
     return res.status(200).json({

@@ -275,7 +275,7 @@ const assignIssue = async (req, res) => {
     const oldStatus = issue.status;
 
     const [staffUsers] = await connection.execute(
-      'SELECT id, name, email, role FROM users WHERE id = ? AND role IN ("staff", "admin")',
+      "SELECT id, name, email, role FROM users WHERE id = ? AND role IN ('staff', 'admin')",
       [staff_id]
     );
 
@@ -308,7 +308,7 @@ const assignIssue = async (req, res) => {
     }
 
     await connection.execute(
-      'UPDATE issues SET status = "Assigned", updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      "UPDATE issues SET status = 'Assigned', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
       [issueId]
     );
 
