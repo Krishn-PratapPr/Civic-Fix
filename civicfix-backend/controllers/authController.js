@@ -152,7 +152,8 @@ const login = async (req, res) => {
     console.error('Error in login controller:', error);
     return res.status(500).json({
       success: false,
-      message: 'Internal server error during authentication.'
+      message: 'Internal server error during authentication.',
+      error: error.message
     });
   }
 };

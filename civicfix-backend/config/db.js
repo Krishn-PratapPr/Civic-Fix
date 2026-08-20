@@ -13,7 +13,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 // Create a connection pool configured via environment variables
-const pool = mysql.createPool({
+const poolConfig = {
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
@@ -22,7 +22,16 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,  // Maximum number of active connections in pool
   queueLimit: 0         // Unlimited queuing for connection requests
-});
+};
+
+// Cloud/Remote MySQL hosts (e.g. Aiven, Railway, PlanetScale, TiDB) require SSL
+if (process.env.DB_SSL === 'true' || (process.env.DB_HOST && process.env.DB_HOST !== 'localhost' && process.env.DB_HOST !== '127.0.0.1')) {
+  poolConfig.ssl = {
+    rejectUnauthorized: false
+  };
+}
+
+const pool = mysql.createPool(poolConfig);
 
 /**
  * Utility function to test database connectivity.
