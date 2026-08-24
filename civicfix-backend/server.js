@@ -73,6 +73,14 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.get('/api/wakeup', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Backend server is awake and ready.'
+  });
+});
+
+
 // 3. Mount Application Routes
 const authRoutes = require('./routes/authRoutes');
 const issueRoutes = require('./routes/issueRoutes');

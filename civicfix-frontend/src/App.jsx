@@ -1,14 +1,16 @@
 /**
  * Application Entry & Router Component (src/App.jsx)
  * 
- * Sets up React Router DOM routes, AuthProvider wrapper, Navbar layout,
- * Login, Register, Unauthorized, Citizen Issue Reporting, Citizen Dashboard,
+ * Sets up React Router DOM routes, AuthProvider wrapper, ServerStatusProvider wrapper,
+ * Navbar layout, Login, Register, Unauthorized, Citizen Issue Reporting, Citizen Dashboard,
  * Staff Dashboard, and Admin Analytics Dashboard.
  */
 
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ServerStatusProvider, useServerStatus } from './context/ServerStatusContext';
+import ServerStartingScreen from './components/ServerStartingScreen';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
@@ -40,6 +42,12 @@ const RoleBasedRedirect = () => {
 };
 
 const AppContent = () => {
+  const { isServerAwake } = useServerStatus();
+
+  if (!isServerAwake) {
+    return <ServerStartingScreen />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
       <Navbar />
@@ -109,11 +117,14 @@ const AppContent = () => {
 const App = () => {
   return (
     <Router>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+      <ServerStatusProvider>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </ServerStatusProvider>
     </Router>
   );
 };
 
 export default App;
+
