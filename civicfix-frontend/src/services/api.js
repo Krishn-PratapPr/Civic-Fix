@@ -8,13 +8,26 @@
 
 import axios from 'axios';
 
+// Utility to normalize backend base API URL for Vercel & local development
+const getBaseUrl = () => {
+  let envUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  // Trim whitespaces & trailing slashes
+  envUrl = envUrl.trim().replace(/\/+$/, '');
+  // Automatically append /api if missing
+  if (!envUrl.endsWith('/api')) {
+    envUrl += '/api';
+  }
+  return envUrl;
+};
+
 // Create configured Axios client instance
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: getBaseUrl(),
   headers: {
     'Content-Type': 'application/json'
   }
 });
+
 
 /**
  * Request Interceptor

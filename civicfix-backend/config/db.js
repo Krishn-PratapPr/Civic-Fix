@@ -13,6 +13,10 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 // Create a connection pool configured via environment variables
+const isProduction = process.env.NODE_ENV === 'production';
+const isRemoteHost = process.env.DB_HOST && process.env.DB_HOST !== 'localhost' && process.env.DB_HOST !== '127.0.0.1';
+const requireSSL = process.env.DB_SSL === 'true' || process.env.DB_SSL === '1' || isProduction || isRemoteHost;
+
 const poolConfig = {
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'root',
@@ -20,18 +24,26 @@ const poolConfig = {
   database: process.env.DB_NAME || 'civicfix_db',
   port: parseInt(process.env.DB_PORT, 10) || 3306,
   waitForConnections: true,
-  connectionLimit: 10,  // Maximum number of active connections in pool
-  queueLimit: 0         // Unlimited queuing for connection requests
+  connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT, 10) || 10,  // Active pool limit
+  queueLimit: 0,                                                         // Unlimited queuing
+  enableKeepAlive: true,                                                  // Prevent idle connection drops on cloud DBs
+  keepAliveInitialDelay: 10000,                                          // Ping server after 10s idle
+  connectTimeout: 10000                                                  // 10s connection timeout
 };
 
-// Cloud/Remote MySQL hosts (e.g. Aiven, Railway, PlanetScale, TiDB) require SSL
-if (process.env.DB_SSL === 'true' || (process.env.DB_HOST && process.env.DB_HOST !== 'localhost' && process.env.DB_HOST !== '127.0.0.1')) {
+// Cloud/Remote MySQL hosts (e.g. Aiven, Railway, PlanetScale, TiDB, Cleardb) require SSL
+if (requireSSL && process.env.DB_SSL !== 'false') {
   poolConfig.ssl = {
-    rejectUnauthorized: false
+    rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true'
   };
 }
 
 const pool = mysql.createPool(poolConfig);
+
+// Handle idle pool connection drops gracefully
+pool.on('error', (err) => {
+  console.error('⚠️ Unexpected MySQL pool connection error:', err.message);
+});
 
 /**
  * Utility function to test database connectivity.
@@ -44,7 +56,7 @@ async function testConnection() {
     connection.release(); // Release connection back to pool
   } catch (error) {
     console.error('❌ Database connection failed:', error.message);
-    console.error('👉 Tip: Ensure MySQL is running and credentials in .env are correct.');
+    console.error('👉 Tip: Ensure database host is reachable and credentials in environment variables are correct.');
   }
 }
 
@@ -52,3 +64,4 @@ module.exports = {
   pool,
   testConnection
 };
+
