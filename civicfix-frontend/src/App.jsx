@@ -49,7 +49,7 @@ const AppContent = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
       <Navbar />
       <main className="flex-1">
         <Routes>

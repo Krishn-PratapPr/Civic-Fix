@@ -1,6 +1,6 @@
 /**
  * Register Page (src/pages/Register.jsx)
- * 
+ *
  * Enables registration for Citizens, Staff, or Admins via POST /api/auth/register.
  */
 
@@ -61,32 +61,32 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 glass-panel p-8 rounded-2xl relative overflow-hidden">
-        
-        {/* Glow */}
-        <div className="absolute -top-24 -left-24 w-48 h-48 bg-sky-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[var(--bg-app)]">
+      <div className="max-w-md w-full civic-card p-8 space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="mx-auto w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
-            <User className="w-6 h-6" />
+          <div className="mx-auto w-11 h-11 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[var(--brand-primary)]">
+            <User className="w-5 h-5" />
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">Create CivicFix Account</h2>
-          <p className="text-xs text-slate-400">Join campus infrastructure resolution platform</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            Create your account
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Join the campus infrastructure resolution platform
+          </p>
         </div>
 
         {/* Alerts */}
         {error && (
-          <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-xl text-xs flex items-start space-x-3">
-            <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
+          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-xs flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-3 rounded-xl text-xs flex items-start space-x-3">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg text-xs flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -94,11 +94,11 @@ const Register = () => {
         {/* Form */}
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
-              Full Name
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
+              Full name
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <User className="w-4 h-4" />
               </div>
               <input
@@ -108,17 +108,17 @@ const Register = () => {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="John Doe"
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                className="civic-input pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
-              Campus Email Address
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
+              Campus email address
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <Mail className="w-4 h-4" />
               </div>
               <input
@@ -128,17 +128,17 @@ const Register = () => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="name@ietagra.edu"
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                className="civic-input pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
               Password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -148,24 +148,24 @@ const Register = () => {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="••••••••"
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                className="civic-input pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
-              Account Role
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1.5">
+              Account role
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <Shield className="w-4 h-4" />
               </div>
               <select
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white outline-none cursor-pointer"
+                className="civic-input pl-10 cursor-pointer"
               >
                 <option value="citizen">Citizen (Student / Resident)</option>
                 <option value="staff">Staff Member (Maintenance Team)</option>
@@ -177,10 +177,10 @@ const Register = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-600 hover:from-sky-500 hover:to-indigo-500 shadow-lg shadow-sky-500/20 transition-all duration-200 disabled:opacity-50 cursor-pointer pt-3"
+            className="civic-btn-primary w-full py-2.5 mt-2"
           >
             {loading ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
                 <span>Create Account</span>
@@ -191,15 +191,17 @@ const Register = () => {
         </form>
 
         {/* Login Link */}
-        <div className="text-center pt-2">
-          <p className="text-xs text-slate-400">
+        <div className="text-center pt-1">
+          <p className="text-xs text-[var(--text-secondary)]">
             Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-sky-400 hover:text-sky-300 transition-colors">
-              Sign in here
+            <Link
+              to="/login"
+              className="font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-hover)] transition-colors"
+            >
+              Sign in
             </Link>
           </p>
         </div>
-
       </div>
     </div>
   );

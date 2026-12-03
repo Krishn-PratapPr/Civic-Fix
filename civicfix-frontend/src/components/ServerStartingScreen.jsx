@@ -1,43 +1,39 @@
 import React from 'react';
-import { Server, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Shield, Loader2 } from 'lucide-react';
 
 const ServerStartingScreen = () => {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900 text-slate-100 p-6">
-      <div className="max-w-md w-full bg-slate-800/80 border border-slate-700/60 rounded-2xl p-8 shadow-2xl backdrop-blur-md text-center flex flex-col items-center">
-        {/* Animated Icon Header */}
-        <div className="relative mb-6 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full bg-indigo-500/20 blur-xl animate-pulse"></div>
-          <div className="relative w-20 h-20 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
-            <Server className="w-10 h-10 animate-bounce" />
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-app)] text-[var(--text-primary)] p-6">
+      <div className="max-w-md w-full civic-card p-8 text-center flex flex-col items-center">
+        {/* Brand Icon */}
+        <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[var(--brand-primary)] mb-5">
+          <Shield className="w-6 h-6" />
         </div>
 
         {/* Title */}
-        <h2 className="text-2xl font-bold text-white mb-3 tracking-tight">
-          Starting Backend Service
+        <h2 className="text-xl font-semibold text-[var(--text-primary)] tracking-tight">
+          Connecting to CivicFix
         </h2>
 
         {/* Message */}
-        <p className="text-slate-300 text-sm leading-relaxed mb-6 font-medium">
-          Connecting to secure server... Please allow up to 50 seconds for the initial boot.
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed mt-2 mb-6">
+          The backend service is waking up. Please allow up to 50 seconds for the initial boot.
         </p>
 
-        {/* Status indicator & Spinner */}
-        <div className="w-full bg-slate-900/60 border border-slate-700/50 rounded-xl p-4 flex items-center justify-between space-x-3 text-xs text-slate-400">
-          <div className="flex items-center space-x-2">
-            <RefreshCw className="w-4 h-4 text-indigo-400 animate-spin" />
-            <span className="font-semibold text-slate-200">Server spin-up in progress</span>
+        {/* Clean Progress Pill */}
+        <div className="w-full bg-[var(--bg-app)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2.5 text-[var(--text-primary)] font-medium">
+            <Loader2 className="w-4 h-4 text-[var(--brand-primary)] animate-spin shrink-0" />
+            <span>Initializing application server...</span>
           </div>
-          <div className="flex items-center space-x-1 text-emerald-400 font-medium">
-            <ShieldCheck className="w-4 h-4" />
-            <span>CivicFix Shield</span>
-          </div>
+          <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            Secure
+          </span>
         </div>
 
-        {/* Subtext info */}
-        <p className="text-xs text-slate-500 mt-6">
-          Thank you for your patience. Your session will launch automatically once the server is ready.
+        {/* Subtext */}
+        <p className="text-xs text-[var(--text-secondary)] mt-5">
+          Your workspace will open automatically once the health check succeeds.
         </p>
       </div>
     </div>
