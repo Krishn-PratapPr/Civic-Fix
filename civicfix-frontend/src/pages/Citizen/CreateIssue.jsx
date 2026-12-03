@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import api from '../../services/api';
 import {
@@ -18,7 +18,9 @@ import {
   ArrowLeft,
   Send,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  LocateFixed,
+  Loader2
 } from 'lucide-react';
 
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -44,6 +46,22 @@ function LocationMarker({ position, setPosition }) {
   return position === null ? null : <Marker position={position} />;
 }
 
+/**
+ * Helper child component inside <MapContainer> that smoothly pans and zooms
+ * the Leaflet map whenever a geolocation target is triggered.
+ */
+function MapFlyTo({ flyTarget }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (flyTarget?.coords) {
+      map.flyTo(flyTarget.coords, 16, { duration: 1.0 });
+    }
+  }, [flyTarget, map]);
+
+  return null;
+}
+
 const CreateIssue = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -53,6 +71,9 @@ const CreateIssue = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const [position, setPosition] = useState(DEFAULT_CENTER);
+  const [flyTarget, setFlyTarget] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [fetchingCategories, setFetchingCategories] = useState(true);
@@ -96,6 +117,46 @@ const CreateIssue = () => {
       setFilePreview(URL.createObjectURL(file));
       setError('');
     }
+  };
+
+  // Fetch user's current GPS coordinates via browser Geolocation API
+  const handleUseCurrentLocation = (e) => {
+    e.stopPropagation();
+    setLocationError('');
+
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by your browser. Please click on the map.');
+      return;
+    }
+
+    setLocating(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const nextPosition = [latitude, longitude];
+        setPosition(nextPosition);
+        setFlyTarget({ coords: nextPosition, seq: Date.now() });
+        setLocating(false);
+      },
+      (geoError) => {
+        let message = 'Unable to retrieve your location. Please click on the map.';
+        if (geoError.code === geoError.PERMISSION_DENIED) {
+          message = 'Location permission denied. Allow access or click on the map to set a pin.';
+        } else if (geoError.code === geoError.POSITION_UNAVAILABLE) {
+          message = 'Location information is unavailable. Please click on the map to set a pin.';
+        } else if (geoError.code === geoError.TIMEOUT) {
+          message = 'Location request timed out. Please try again or click on the map.';
+        }
+        setLocationError(message);
+        setLocating(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      }
+    );
   };
 
   // Form Submit Handler
@@ -347,6 +408,27 @@ const CreateIssue = () => {
           </div>
 
           <div className="h-80 lg:h-96 w-full rounded-xl overflow-hidden border border-[var(--border-subtle)] z-0 relative">
+            <button
+              type="button"
+              onClick={handleUseCurrentLocation}
+              onMouseDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+              disabled={locating}
+              className="absolute top-3 right-3 z-[1000] inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {locating ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 text-[var(--brand-primary)] animate-spin shrink-0" />
+                  <span>Locating...</span>
+                </>
+              ) : (
+                <>
+                  <LocateFixed className="w-3.5 h-3.5 text-[var(--brand-primary)] shrink-0" />
+                  <span>Use Current Location</span>
+                </>
+              )}
+            </button>
+
             <MapContainer
               center={DEFAULT_CENTER}
               zoom={16}
@@ -358,8 +440,16 @@ const CreateIssue = () => {
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
               <LocationMarker position={position} setPosition={setPosition} />
+              <MapFlyTo flyTarget={flyTarget} />
             </MapContainer>
           </div>
+
+          {locationError && (
+            <div className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-lg text-xs flex items-start gap-2">
+              <AlertCircle className="w-3.5 h-3.5 text-red-600 mt-0.5 shrink-0" />
+              <span>{locationError}</span>
+            </div>
+          )}
 
           <div className="bg-[var(--bg-app)] border border-[var(--border-subtle)] rounded-lg px-3.5 py-2.5 flex items-center justify-between text-xs">
             <span className="font-medium text-[var(--text-secondary)]">Selected Coordinates</span>
